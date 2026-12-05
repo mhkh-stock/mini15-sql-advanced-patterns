@@ -1,9 +1,9 @@
--- Mini #10 — SQL Subqueries & EXISTS Pack
+-- Mini #15 — SQL Advanced Patterns Pack
 -- SAMPLE / DEMO data only. Fictional shop, fictional people, fictional orders.
 -- Never claimed as real client or real business data.
--- Same shop as Mini #1 / Mini #3 (12 customers, 9 products, 32 orders,
+-- Same shop as Mini #1 / Mini #3 / Mini #10 (12 customers, 9 products, 32 orders,
 -- 52 order lines, Jan–Jun 2026, PKR 346,800 total).
--- SQLite 3.8.3+ (subqueries required). Run: sqlite3 demo.db < data/schema.sql
+-- SQLite 3.25+ (window functions and recursive CTEs required). Run: sqlite3 demo.db < data/schema.sql
 -- then: sqlite3 demo.db < data/seed.sql
 
 PRAGMA foreign_keys = ON;

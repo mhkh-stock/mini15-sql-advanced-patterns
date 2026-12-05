@@ -20,9 +20,13 @@ Asserts (exit 1 on failure):
   - Q07: 15 rows (1 EXCEPT + 7 INTERSECT + 7 UNION); all-6-months
     INTERSECT is empty, Mouse/Notebook each sold in 5 months
   - Q08: 14 pairs, top pair Keyboard+Mug 4 orders / PKR 53,200,
-    pair incidences sum to 22
+    pair incidences sum to 22; pair-size distribution is
+    4/3/2/2/2 + nine 1s (three pairs appear twice, not just the top two)
   - Q09: 5 rows, grand total 346,800, category shares match
   - Q10: 7 customers cover 80% (80.65%), final share 100.00%
+  - .gitignore ignores the built data/demo.db; the data files'
+    headers name Mini #15 (not Mini #10); the suite ran its
+    full size (floor check, so checks can never silently go missing)
 """
 import sqlite3
 import sys
@@ -30,9 +34,11 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 fails = []
+total = []
 
 
 def check(name, cond, detail=""):
+    total.append(1)
     print(f"{'PASS' if cond else 'FAIL'}: {name} {detail}")
     if not cond:
         fails.append(name)
@@ -237,6 +243,10 @@ def main():
           sum(r[2] for r in q08) == 22, f"({sum(r[2] for r in q08)})")
     check("Q08 every pair revenue > 0",
           all(r[3] > 0 for r in q08))
+    check("Q08 pair sizes: 1x4, 1x3, 3x2, 9x1 (three pairs appear twice)",
+          sorted((r[2] for r in q08), reverse=True)
+          == [4, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          str(sorted((r[2] for r in q08), reverse=True)))
 
     # Q09 — rollup-style subtotals via UNION ALL
     q09 = results["09"][1]
@@ -283,6 +293,24 @@ def main():
     check("reconciliation: Q05 top-3 spend = Q10 cumulative at row 3",
           sum(r[1] for r in results["05"][1] if r[3] == 1)
           == results["10"][1][2][2] == 147400)
+
+    # .gitignore must keep the built database out of the repo: the
+    # README promises data/demo.db is never uploaded, so the ignore
+    # rule must actually cover it.
+    gitignore = (BASE / ".gitignore").read_text().splitlines()
+    check("gitignore ignores the built demo.db",
+          "*.db" in gitignore
+          and not any(line.strip().startswith("!")
+                      for line in gitignore))
+    # The data files were copied from Mini #10 with its name in their
+    # headers; the headers must name this pack, Mini #15.
+    headers = ((BASE / "data" / "schema.sql").read_text().splitlines()[0]
+               + " " + (BASE / "data" / "seed.sql").read_text().splitlines()[0])
+    check("data file headers name Mini #15 (not Mini #10)",
+          "Mini #15" in headers and "Mini #10" not in headers, headers)
+    # Floor check: locks the suite size so checks can never silently
+    # go missing (59 original + 3 new = 62 before this one).
+    check("suite: at least 62 checks ran", len(total) >= 62)
 
     write_summary(results)
     con.close()

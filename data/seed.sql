@@ -1,8 +1,8 @@
--- Mini #10 seed data — SAMPLE / DEMO only. Fictional customers, products, orders.
--- Identical to the Mini #3 seed: same shop as Mini #1 (10 buyers, 8 sold products, 32 orders,
--- 52 order lines, Jan–Jun 2026, PKR 346,800 total) PLUS the rows
--- a joins pack needs to be interesting: 2 customers who never
--- ordered (11, 12) and 1 product never sold (9, Bluetooth Speaker).
+-- Mini #15 seed data — SAMPLE / DEMO only. Fictional customers, products, orders.
+-- Identical to the Mini #10 seed (copied verbatim): same shop as Mini #1
+-- (10 buyers, 8 sold products, 32 orders, 52 order lines, Jan–Jun 2026,
+-- PKR 346,800 total) plus 2 customers who never ordered (11, 12) and
+-- 1 product never sold (9, Bluetooth Speaker).
 -- The never-ordered / never-sold rows change no Mini #1 total.
 
 INSERT INTO customers VALUES

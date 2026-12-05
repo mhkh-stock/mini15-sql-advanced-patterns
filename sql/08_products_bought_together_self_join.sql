@@ -7,8 +7,10 @@
 -- appear side by side.
 -- Finding: Mechanical Keyboard + Ceramic Mug Set is the shop's
 -- classic pair — together in 4 orders, PKR 53,200 of pair revenue.
--- Desk Lamp + Ceramic Mug Set is next (3 orders). 14 pairs exist in
--- total; the other 9 appear together only once.
+-- Desk Lamp + Ceramic Mug Set is next (3 orders). Three more pairs
+-- appear twice (Office Chair + Notebook Set, Wireless Mouse +
+-- Ceramic Mug Set, Wireless Mouse + Laptop Stand); the other 9
+-- appear together only once. 14 pairs in total.
 SELECT a.name AS product_a, b.name AS product_b,
        COUNT(DISTINCT oi1.order_id) AS orders_together,
        SUM(oi1.quantity * oi1.unit_price_at_sale

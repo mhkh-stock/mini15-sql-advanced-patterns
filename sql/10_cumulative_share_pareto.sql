@@ -9,7 +9,7 @@
 -- (80.65%), so this shop is NOT a sharp 80-20 — revenue is spread
 -- unusually evenly. The top 3 cover only 42.50% (see query 05).
 WITH spend AS (
-    SELECT c.name AS customer,
+    SELECT c.customer_id, c.name AS customer,
            SUM(oi.quantity * oi.unit_price_at_sale) AS total_spend_pkr
     FROM customers AS c
     JOIN orders AS o ON o.customer_id = c.customer_id
@@ -20,15 +20,18 @@ grand AS (
     SELECT SUM(total_spend_pkr) AS revenue_pkr FROM spend
 ),
 cum AS (
-    SELECT customer, total_spend_pkr,
-           SUM(total_spend_pkr) OVER (ORDER BY total_spend_pkr DESC) AS cumulative_spend_pkr
+    SELECT customer_id, customer, total_spend_pkr,
+           SUM(total_spend_pkr) OVER (
+               ORDER BY total_spend_pkr DESC, customer_id
+               ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+           ) AS cumulative_spend_pkr
     FROM spend
 )
 SELECT customer, total_spend_pkr, cumulative_spend_pkr,
        ROUND(100.0 * cumulative_spend_pkr / grand.revenue_pkr, 2) AS cumulative_share_pct,
-       CASE WHEN LAG(cumulative_spend_pkr) OVER (ORDER BY total_spend_pkr DESC) IS NULL
-                 OR LAG(cumulative_spend_pkr) OVER (ORDER BY total_spend_pkr DESC)
+       CASE WHEN LAG(cumulative_spend_pkr) OVER (ORDER BY total_spend_pkr DESC, customer_id) IS NULL
+                 OR LAG(cumulative_spend_pkr) OVER (ORDER BY total_spend_pkr DESC, customer_id)
                     < 0.8 * grand.revenue_pkr
             THEN 'yes' ELSE 'no' END AS in_top_80_pct_group
 FROM cum, grand
-ORDER BY total_spend_pkr DESC;
+ORDER BY total_spend_pkr DESC, customer_id;

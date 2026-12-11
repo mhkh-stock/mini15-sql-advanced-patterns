@@ -13,7 +13,7 @@ Asserts (exit 1 on failure):
   - Q03: running totals and 3-month moving averages match hand calc
   - Q04: 32 orders, 22 gaps, min 22 / max 102 / avg 53.64 days;
     LAG month-over-month agrees with Mini #10 Q10 (Jun +29.22%)
-  - Q05: quartiles sized 3/3/2/2, top quartile = Ayesha/Bilal/Fatima,
+  - Q05: quartiles sized 3/3/3/3 (12 customers, 2 never ordered), top quartile = Ayesha/Bilal/Fatima,
     their spend sums to 147,400; median cross-check 34,450
   - Q06: pivot row totals = monthly revenue, column totals = category
     totals, grand total 346,800; Jan Furniture 0, Feb Stationery 0
@@ -155,17 +155,17 @@ def main():
 
     # Q05 — NTILE quartiles + PERCENT_RANK
     q05 = results["05"][1]
-    check("Q05 customers = 10", len(q05) == 10)
+    check("Q05 customers = 12 (incl. 2 never-ordered at 0)", len(q05) == 12)
     sizes = [sum(1 for r in q05 if r[3] == q) for q in (1, 2, 3, 4)]
-    check("Q05 quartile sizes = 3/3/2/2", sizes == [3, 3, 2, 2], str(sizes))
+    check("Q05 quartile sizes = 3/3/3/3", sizes == [3, 3, 3, 3], str(sizes))
     q1 = [r[0] for r in q05 if r[3] == 1]
     check("Q05 top quartile = Ayesha, Bilal, Fatima",
           q1 == ["Ayesha Khan", "Bilal Ahmed", "Fatima Noor"], str(q1))
     check("Q05 top-quartile spend sums to 147400",
           sum(r[1] for r in q05 if r[3] == 1) == 147400,
           f"({sum(r[1] for r in q05 if r[3] == 1)})")
-    check("Q05 percent_rank: top 0.0, bottom 1.0",
-          q05[0][4] == 0.0 and q05[-1][4] == 1.0,
+    check("Q05 percent_rank: top 0.0, tied zero-spenders 0.91",
+          q05[0][4] == 0.0 and q05[-1][4] == 0.91,
           f"({q05[0][4]}, {q05[-1][4]})")
     totals = sorted(t for (t,) in con.execute(
         """SELECT SUM(oi.quantity * oi.unit_price_at_sale)
@@ -179,14 +179,14 @@ def main():
     q06 = results["06"][1]
     check("Q06 months = 6", len(q06) == 6)
     check("Q06 row totals = monthly revenue",
-          [r[5] for r in q06] == [37100, 50000, 30500, 62100, 72900, 94200],
-          str([r[5] for r in q06]))
+          [r[6] for r in q06] == [37100, 50000, 30500, 62100, 72900, 94200],
+          str([r[6] for r in q06]))
     check("Q06 column totals = category totals",
           [sum(r[i] for r in q06) for i in (1, 2, 3, 4)]
           == [104000, 105600, 31200, 106000],
           str([sum(r[i] for r in q06) for i in (1, 2, 3, 4)]))
     check("Q06 grand total = 346800",
-          sum(r[5] for r in q06) == 346800)
+          sum(r[6] for r in q06) == 346800)
     check("Q06 Jan Furniture = 0, Feb Stationery = 0 (honest zeros)",
           q06[0][2] == 0 and q06[1][3] == 0)
 
@@ -288,11 +288,28 @@ def main():
     check("reconciliation: Q01 total = order_items total = 346800",
           grand == 346800 == sum(r[2] for r in results["01"][1]))
     check("reconciliation: Q06 grand = Q09 grand = Q10 final cumulative",
-          sum(r[5] for r in results["06"][1])
+          sum(r[6] for r in results["06"][1])
           == results["09"][1][-1][1] == results["10"][1][-1][2] == 346800)
     check("reconciliation: Q05 top-3 spend = Q10 cumulative at row 3",
           sum(r[1] for r in results["05"][1] if r[3] == 1)
           == results["10"][1][2][2] == 147400)
+
+    var = sqlite3.connect(":memory:")
+    con.backup(var)
+    var.execute("INSERT INTO products VALUES (99,'NewProd','NewCat',1000)")
+    var.execute("INSERT INTO orders VALUES (900,1,'2026-08-05')")
+    var.execute("INSERT INTO order_items VALUES (900,900,99,1,1000)")
+    var.execute("INSERT INTO order_items VALUES (901,900,99,1,1000)")  # duplicate line
+    def vq(fn):
+        return var.execute((BASE / "sql" / fn).read_text()).fetchall()
+    check("variant: Q03 spine keeps zero-sales July",
+          dict((r[0], r[1]) for r in vq("03_running_total_moving_average.sql")).get("2026-07") == 0)
+    check("variant: Q06 new category lands in other_categories, total reconciles",
+          vq("06_category_pivot_by_month.sql")[-1][5] == 2000
+          and vq("06_category_pivot_by_month.sql")[-1][6] == 2000)
+    check("variant: Q09 includes unsold/new category",
+          any(r[0] == "NewCat" for r in vq("09_category_subtotals_union_all.sql")))
+    var.close()
 
     # .gitignore must keep the built database out of the repo: the
     # README promises data/demo.db is never uploaded, so the ignore
@@ -309,8 +326,8 @@ def main():
     check("data file headers name Mini #15 (not Mini #10)",
           "Mini #15" in headers and "Mini #10" not in headers, headers)
     # Floor check: locks the suite size so checks can never silently
-    # go missing (59 original + 3 new = 62 before this one).
-    check("suite: at least 62 checks ran", len(total) >= 62)
+    # go missing (62 + 3 variant = 65 before this one).
+    check("suite: at least 65 checks ran", len(total) >= 65)
 
     write_summary(results)
     con.close()

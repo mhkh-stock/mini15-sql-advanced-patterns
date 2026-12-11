@@ -8,7 +8,7 @@ SAMPLE / DEMO data only. Same shop as Mini #1 / Mini #3 / Mini #10: 12 customers
 | 02 | Longest run of consecutive months with an order | 23 | 23 ordering streaks; longest is 2 months, shared by 7 customers; nobody ordered in 3 months running |
 | 03 | Running revenue total and 3-month moving average | 6 | Running total ends at PKR 346,800; 3-month moving average peaks in June at PKR 76,400 — growth is real, not one lucky month |
 | 04 | Days between a customer's consecutive orders | 32 | 22 gaps between consecutive orders; average 53.64 days; longest wait is Zainab Ali's 102 days (12 Feb to 25 May) |
-| 05 | Customer spend quartiles | 10 | Top quartile: Ayesha Khan, Bilal Ahmed, Fatima Noor — PKR 147,400 between them (42.50% of revenue) |
+| 05 | Customer spend quartiles | 12 | Top quartile: Ayesha Khan, Bilal Ahmed, Fatima Noor — PKR 147,400 between them (42.50% of revenue) |
 | 06 | Revenue by category as columns, per month | 6 | Pivot reconciles: row totals are the monthly revenue, column totals are the category totals; Jan sold no Furniture, Feb sold no Stationery |
 | 07 | Who and what crossed the quarter line | 15 | Only Ali Nawaz first bought in Q2; 7 of 8 sold products sold in both quarters (Office Chair is Q2-only); no product sold in all 6 months |
 | 08 | Products frequently bought together | 14 | Top pair: Mechanical Keyboard + Ceramic Mug Set, together in 4 orders (PKR 53,200); 14 pairs in total |

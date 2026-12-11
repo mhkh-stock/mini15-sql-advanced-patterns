@@ -21,18 +21,18 @@ SELECT c.name AS customer,
        ot.order_date,
        ot.order_total_pkr,
        LAG(ot.order_date) OVER (
-           PARTITION BY ot.customer_id ORDER BY ot.order_date
+           PARTITION BY ot.customer_id ORDER BY ot.order_date, ot.order_id
        ) AS prev_order_date,
        CAST(julianday(ot.order_date) - julianday(
            LAG(ot.order_date) OVER (
-               PARTITION BY ot.customer_id ORDER BY ot.order_date
+               PARTITION BY ot.customer_id ORDER BY ot.order_date, ot.order_id
            )) AS INTEGER) AS days_since_prev_order,
        LAG(ot.order_total_pkr) OVER (
-           PARTITION BY ot.customer_id ORDER BY ot.order_date
+           PARTITION BY ot.customer_id ORDER BY ot.order_date, ot.order_id
        ) AS prev_order_total_pkr,
        ot.order_total_pkr - LAG(ot.order_total_pkr) OVER (
-           PARTITION BY ot.customer_id ORDER BY ot.order_date
+           PARTITION BY ot.customer_id ORDER BY ot.order_date, ot.order_id
        ) AS change_vs_prev_pkr
 FROM order_totals AS ot
 JOIN customers AS c ON c.customer_id = ot.customer_id
-ORDER BY c.name, ot.order_date;
+ORDER BY c.name, ot.order_date, ot.order_id;

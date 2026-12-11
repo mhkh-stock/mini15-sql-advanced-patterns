@@ -11,17 +11,16 @@
 -- (29.99%) — and Stationery far behind at PKR 31,200 (9.00%).
 WITH cat AS (
     SELECT p.category,
-           SUM(oi.quantity * oi.unit_price_at_sale) AS revenue_pkr
+           COALESCE(SUM(oi.quantity * oi.unit_price_at_sale), 0) AS revenue_pkr
     FROM products AS p
-    JOIN order_items AS oi ON oi.product_id = p.product_id
+    LEFT JOIN order_items AS oi ON oi.product_id = p.product_id
     GROUP BY p.category
 ),
 grand AS (
-    SELECT SUM(quantity * unit_price_at_sale) AS revenue_pkr
-    FROM order_items
+    SELECT SUM(revenue_pkr) AS revenue_pkr FROM cat
 )
 SELECT category AS group_label, revenue_pkr,
-       ROUND(100.0 * revenue_pkr / (SELECT revenue_pkr FROM grand), 2) AS share_pct,
+       ROUND(100.0 * revenue_pkr / NULLIF((SELECT revenue_pkr FROM grand), 0), 2) AS share_pct,
        0 AS sort_key
 FROM cat
 UNION ALL

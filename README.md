@@ -57,7 +57,7 @@ SQLite 3.45.1.
 | `sql/02_ordering_streaks_gaps_and_islands.sql` | What is each customer's longest run of consecutive months with an order? | Gaps and islands | 23 streaks; longest is 2 months, shared by 7 customers; nobody ordered 3 months running |
 | `sql/03_running_total_moving_average.sql` | How does revenue build up, and what is the 3-month moving average? | Window frames (`ROWS BETWEEN`) | 6 rows; running total ends at PKR 346,800; 3-month average peaks in June at PKR 76,400 |
 | `sql/04_days_between_orders_lag.sql` | How long does each customer wait between orders? | `LAG` | 32 rows; 22 gaps, average 53.64 days; longest wait is Zainab Ali's 102 days (12 Feb to 25 May) |
-| `sql/05_spend_quartiles_ntile.sql` | Which spend quartile is each customer in? | `NTILE` / `PERCENT_RANK` | 10 rows, quartiles sized 3/3/2/2; top quartile (Ayesha, Bilal, Fatima) spent PKR 147,400 |
+| `sql/05_spend_quartiles_ntile.sql` | Which spend quartile is each customer in? | `NTILE` / `PERCENT_RANK` | 12 rows (2 never-ordered at PKR 0), quartiles sized 3/3/3/3; top quartile (Ayesha, Bilal, Fatima) spent PKR 147,400 |
 | `sql/06_category_pivot_by_month.sql` | What is revenue by category, as columns, per month? | Conditional aggregation pivot | 6 rows; row totals are the monthly revenue, column totals are the category totals; Jan sold no Furniture, Feb sold no Stationery |
 | `sql/07_quarter_sets_union_except_intersect.sql` | Who and what crossed the quarter line? | `UNION` / `EXCEPT` / `INTERSECT` | 15 rows; only Ali Nawaz first bought in Q2; 7 of 8 sold products sold in both quarters (Office Chair is Q2-only) |
 | `sql/08_products_bought_together_self_join.sql` | Which products are bought together? | Self-join | 14 pairs; top pair Mechanical Keyboard + Ceramic Mug Set, together in 4 orders (PKR 53,200) |
@@ -67,7 +67,7 @@ SQLite 3.45.1.
 ## Verification (done before delivery)
 
 - All 10 files execute against `data/demo.db` with no errors;
-  `run_queries.py` re-asserts 63 checks on every run, all passing.
+  `run_queries.py` re-asserts 66 checks on every run, all passing.
 - Reconciliation: monthly revenue (queries 01, 03, 06) sums to 346,800 =
   order_items total = Mini #1 / Mini #3 / Mini #10 verified total.
 - Cross-pack agreement: query 05's median cross-check (PKR 34,450)

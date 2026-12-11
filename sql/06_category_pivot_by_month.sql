@@ -8,7 +8,18 @@
 -- no Furniture, February really sold no Stationery.
 -- Column totals reconcile exactly with the category totals in
 -- query 09, and row totals with the monthly revenue in query 01.
-WITH monthly_cat AS (
+WITH RECURSIVE bounds AS (
+    SELECT MIN(strftime('%Y-%m', order_date)) AS first_month,
+           MAX(strftime('%Y-%m', order_date)) AS last_month
+    FROM orders
+),
+spine(month) AS (
+    SELECT first_month FROM bounds WHERE first_month IS NOT NULL
+    UNION ALL
+    SELECT strftime('%Y-%m', date(month || '-01', '+1 month'))
+    FROM spine, bounds WHERE month < bounds.last_month
+),
+monthly_cat AS (
     SELECT strftime('%Y-%m', o.order_date) AS month,
            p.category,
            SUM(oi.quantity * oi.unit_price_at_sale) AS revenue_pkr
@@ -17,12 +28,16 @@ WITH monthly_cat AS (
     JOIN products AS p ON p.product_id = oi.product_id
     GROUP BY month, p.category
 )
-SELECT month,
-       COALESCE(SUM(CASE WHEN category = 'Electronics' THEN revenue_pkr END), 0) AS electronics_pkr,
-       COALESCE(SUM(CASE WHEN category = 'Furniture' THEN revenue_pkr END), 0) AS furniture_pkr,
-       COALESCE(SUM(CASE WHEN category = 'Stationery' THEN revenue_pkr END), 0) AS stationery_pkr,
-       COALESCE(SUM(CASE WHEN category = 'Kitchen' THEN revenue_pkr END), 0) AS kitchen_pkr,
-       SUM(revenue_pkr) AS total_pkr
-FROM monthly_cat
-GROUP BY month
-ORDER BY month;
+SELECT s.month,
+       COALESCE(SUM(CASE WHEN mc.category = 'Electronics' THEN mc.revenue_pkr END), 0) AS electronics_pkr,
+       COALESCE(SUM(CASE WHEN mc.category = 'Furniture' THEN mc.revenue_pkr END), 0) AS furniture_pkr,
+       COALESCE(SUM(CASE WHEN mc.category = 'Stationery' THEN mc.revenue_pkr END), 0) AS stationery_pkr,
+       COALESCE(SUM(CASE WHEN mc.category = 'Kitchen' THEN mc.revenue_pkr END), 0) AS kitchen_pkr,
+       COALESCE(SUM(CASE WHEN mc.category NOT IN
+           ('Electronics', 'Furniture', 'Stationery', 'Kitchen')
+           THEN mc.revenue_pkr END), 0) AS other_categories_pkr,
+       COALESCE(SUM(mc.revenue_pkr), 0) AS total_pkr
+FROM spine AS s
+LEFT JOIN monthly_cat AS mc ON mc.month = s.month
+GROUP BY s.month
+ORDER BY s.month;

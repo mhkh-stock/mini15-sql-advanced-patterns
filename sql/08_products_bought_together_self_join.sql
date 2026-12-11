@@ -11,12 +11,17 @@
 -- appear twice (Office Chair + Notebook Set, Wireless Mouse +
 -- Ceramic Mug Set, Wireless Mouse + Laptop Stand); the other 9
 -- appear together only once. 14 pairs in total.
+WITH order_product AS (
+    SELECT order_id, product_id,
+           SUM(quantity * unit_price_at_sale) AS line_revenue
+    FROM order_items
+    GROUP BY order_id, product_id
+)
 SELECT a.name AS product_a, b.name AS product_b,
        COUNT(DISTINCT oi1.order_id) AS orders_together,
-       SUM(oi1.quantity * oi1.unit_price_at_sale
-         + oi2.quantity * oi2.unit_price_at_sale) AS pair_revenue_pkr
-FROM order_items AS oi1
-JOIN order_items AS oi2
+       SUM(oi1.line_revenue + oi2.line_revenue) AS pair_revenue_pkr
+FROM order_product AS oi1
+JOIN order_product AS oi2
   ON oi2.order_id = oi1.order_id
  AND oi2.product_id > oi1.product_id
 JOIN products AS a ON a.product_id = oi1.product_id

@@ -11,14 +11,14 @@
 WITH spend AS (
     SELECT c.customer_id, c.name,
            COUNT(DISTINCT o.order_id) AS orders,
-           SUM(oi.quantity * oi.unit_price_at_sale) AS total_spend_pkr
+           COALESCE(SUM(oi.quantity * oi.unit_price_at_sale), 0) AS total_spend_pkr
     FROM customers AS c
-    JOIN orders AS o ON o.customer_id = c.customer_id
-    JOIN order_items AS oi ON oi.order_id = o.order_id
+    LEFT JOIN orders AS o ON o.customer_id = c.customer_id
+    LEFT JOIN order_items AS oi ON oi.order_id = o.order_id
     GROUP BY c.customer_id, c.name
 )
 SELECT name AS customer, total_spend_pkr, orders,
        NTILE(4) OVER (ORDER BY total_spend_pkr DESC) AS spend_quartile,
        ROUND(PERCENT_RANK() OVER (ORDER BY total_spend_pkr DESC), 2) AS percent_rank
 FROM spend
-ORDER BY total_spend_pkr DESC;
+ORDER BY total_spend_pkr DESC, customer;

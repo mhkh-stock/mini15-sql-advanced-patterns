@@ -18,7 +18,7 @@ FROM (
     SELECT c.name
     FROM customers AS c
     JOIN orders AS o ON o.customer_id = c.customer_id
-    WHERE o.order_date >= '2026-04-01'
+    WHERE o.order_date >= '2026-04-01' AND o.order_date < '2026-07-01'
     EXCEPT
     SELECT c.name
     FROM customers AS c
@@ -39,7 +39,7 @@ FROM (
     FROM products AS p
     JOIN order_items AS oi ON oi.product_id = p.product_id
     JOIN orders AS o ON o.order_id = oi.order_id
-    WHERE o.order_date >= '2026-04-01'
+    WHERE o.order_date >= '2026-04-01' AND o.order_date < '2026-07-01'
 )
 UNION ALL
 SELECT 'sold_in_Jan_or_Jun' AS set_operation,
